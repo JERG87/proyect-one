@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Proyect One</title>
+    <link rel="icon"href="static/img/iconT.png" type="image/png">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/css/styles.css" type="text/css">
+</head>
+
+<body class="container mt-5">
+    <header>
+        <h1 class="mb-4">Proyect One - Análisis de CSV</h1>
+        <p>Aqui podras subir un archivo .CSV y ver su contenido en una tabla y un gráfico.</p>
+    </header>
+<section id="formulario">
+    <h2>Nos gustaria conocer tu opinion</h2>
+    <p>llena tus daros y envianos tu feedback</p>
+    <form method="POST"
+        <label>Nombre:</label>
+        <input type="text" name="nombre" required>
+        <label>Email:</label>
+        <input type="email" name="email" required>
+        <label>Comentario:</label>
+        <textarea name="comentario" required></textarea>
+        <button type="submit">Enviar</button>
+    </form>
+</section>
+
+<h2 class="mb-4">Subir archivo CSV</h2>
+
+    <form action="/upload" method="POST" enctype="multipart/form-data" class="mb-5">
+        <input type="file" name="file" accept=".csv" required>
+        <button type="submit" class="btn btn-primary">Subir</button>
+    </form>
+
+    {% if table_data %}
+        <h4>Tabla de datos</h4>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    {% for col in table_data.columns %}
+                        <th>{{ col }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in table_data.rows %}
+                    <tr>
+                        {% for cell in row %}
+                            <td>{{ cell }}</td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h4>Gráfico (Columna 1 vs Columna 2)</h4>
+        <canvas id="csvChart" height="100"></canvas>
+    {% endif %}
+
+    <script>
+        const labels = {{ chart_labels | tojson }};
+        const values = {{ chart_values | tojson }};
+
+        if (labels.length > 0 && values.length > 0) {
+            const ctx = document.getElementById('csvChart').getContext('2d');
+            const chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Datos CSV',
+                        data: values,
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+    <footer>
+        <section id="footer-info">
+            <p>
+                Siguenos en nuestras redes sociales:
+                <a href="https://www.facebook.com/hotelencanto" target="_blank"><img src="/static/img/face.png" alt="Facebook" class="social-icon" width="50" height="50"></a>
+                <a href="https://www.X.com/hotelencanto" target="_blank"><img src="static/img/x.png" alt="X" class="social-icon" width="50" height="50"></a>
+                <a href="https://www.instagram.com/hotelencanto" target="_blank"><img src="static/img/insta.jpg" alt="Instagram" class="social-icon" width="50" height="50"></a>
+                <a href="https://www.whatsapp.com/hotelencanto" target="_blank"><img src="static/img/whats.jpg" alt="WhatsApp" class="social-icon" width="50" height="50"></a>
+            </p>
+            <p>&copy; 2025 Proyect One . Todos los derechos reservados.</p>
+    </footer>
+    <script src="/static/js/script.js"></script>
+</body>
+</html>
